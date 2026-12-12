@@ -1,0 +1,88 @@
+
+import React, { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import API from "../services/api";
+import { useAuth } from "../context/AuthContext";
+
+const Register = () => {
+    const [name, setName] = useState("");
+    const [email, setEmail] = useState("");
+    const [password, setPassword] = useState("");
+    const [error, setError] = useState("");
+    const [loading, setLoading] = useState(false);
+
+    const { login } = useAuth();
+    const navigate = useNavigate();
+
+    const handleSubmit = async (e) => {
+        e.preventDefault();
+        setError("");
+        setLoading(true);
+
+        try {
+            const response = await API.post("/auth/register", {
+                name,
+                email,
+                password
+            });
+
+            login(response.data.user, response.data.token);
+            navigate("/dashboard");
+        } catch (err) {
+            setError(
+                err.response?.data?.message || "Registration failed"
+            );
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    return (
+        <div className="auth-container">
+            <form className="auth-card" onSubmit={handleSubmit}>
+                <h1>Create Account</h1>
+                <p>Start tracking your job applications.</p>
+
+                {error && <p className="error">{error}</p>}
+
+                <label>Full Name</label>
+                <input
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="Enter your name"
+                    required
+                />
+
+                <label>Email</label>
+                <input
+                    type="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="Enter your email"
+                    required
+                />
+
+                <label>Password</label>
+                <input
+                    type="password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="Minimum 8 characters"
+                    minLength={8}
+                    required
+                />
+
+                <button type="submit" disabled={loading}>
+                    {loading ? "Creating account..." : "Register"}
+                </button>
+
+                <p>
+                    Already have an account?{" "}
+                    <Link to="/login">Login</Link>
+                </p>
+            </form>
+        </div>
+    );
+};
+
+export default Register;
